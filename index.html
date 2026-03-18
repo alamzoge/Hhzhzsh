@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مفاجأة سحرية</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* إعدادات الشاشة الأساسية لمنع أي تسريب للنص */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100vw; /* عرض الشاشة بالكامل */
+            height: 100vh; /* طول الشاشة بالكامل */
+            overflow: hidden; 
+            background: linear-gradient(135deg, #fff0f5, #ffb6c1); 
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- تصميم الشاشة الافتتاحية (القلب) --- */
+        #intro-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #fff0f5, #ffb6c1);
+            z-index: 100; /* أقوى طبقة في الأعلى */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        .heart-btn {
+            font-size: 80px;
+            cursor: pointer;
+            user-select: none; 
+            animation: beat 1s infinite; 
+            transition: transform 1.2s ease-in-out, opacity 1s ease; 
+        }
+
+        .heart-btn.explode {
+            animation: none; 
+            transform: scale(40); /* تكبير القلب ليغطي كل شيء */
+            opacity: 0; 
+        }
+
+        .intro-text {
+            color: #d81b60;
+            font-size: 22px;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: opacity 0.5s;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* --- تصميم صندوق النص (المدفون في الأسفل) --- */
+        #text-container {
+            position: absolute;
+            z-index: 1; /* أضعف طبقة (في القاع تماماً) */
+            text-align: center;
+            padding: 20px;
+            width: 85%;
+            max-height: 90vh; /* لمنع النص من الخروج عن الشاشة */
+            background: rgba(255, 255, 255, 0.6); 
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.2);
+        }
+
+        p.english-text {
+            color: #4a4a4a;
+            font-size: 18px;
+            line-height: 1.8;
+            margin: 0;
+            direction: ltr; 
+            font-family: 'Arial', sans-serif; 
+        }
+
+        /* --- الساتر (لوحة الخدش) --- */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw; /* إجبار الساتر على تغطية العرض */
+            height: 100vh; /* إجبار الساتر على تغطية الطول */
+            z-index: 10; /* طبقة قوية فوق النص وتغطيه تماماً */
+            touch-action: none; 
+            display: block;
+        }
+
+        /* علامة المساعدة */
+        .hint-badge {
+            position: absolute;
+            top: 15%; 
+            z-index: 20; /* فوق الساتر */
+            background-color: white;
+            color: #d81b60;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(216, 27, 96, 0.3);
+            pointer-events: none; 
+            animation: pulseHint 1.5s infinite; 
+        }
+
+        @keyframes pulseHint {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="m1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="intro-screen">
+        <div class="heart-btn" id="start-btn">❤️</div>
+        <div class="intro-text" id="intro-text">اضغطي على القلب</div>
+    </div>
+
+    <div class="hint-badge" id="hint">💯 استخدمي اصبعك 💓</div>
+
+    <div id="text-container">
+        <p class="english-text">
+            I love you with all my heart ❤️, and if I could remove my heart and give it to you, I would do so without hesitation 🥺. You are in my heart forever ✨, and your stunning face is always on my mind 😍. I cannot stop looking into your eyes. I love you eternally 💕, and you are the wife created for me 💍.
+        </p>
+    </div>
+
+    <canvas id="scratch-pad"></canvas>
+
+    <script>
+        // إعدادات الشاشة الافتتاحية
+        const startBtn = document.getElementById('start-btn');
+        const introText = document.getElementById('intro-text');
+        const introScreen = document.getElementById('intro-screen');
+        const music = document.getElementById('bg-music');
+
+        startBtn.addEventListener('click', () => {
+            music.play().catch(e => console.log("تحتاج المستخدمة للتفاعل لتشغيل الصوت"));
+            introText.style.opacity = '0';
+            startBtn.classList.add('explode');
+            
+            setTimeout(() => {
+                introScreen.style.opacity = '0';
+                introScreen.style.visibility = 'hidden';
+            }, 1000);
+        });
+
+        // إعدادات الساتر الدقيقة
+        const canvas = document.getElementById('scratch-pad');
+        const ctx = canvas.getContext('2d');
+        const hint = document.getElementById('hint');
+        
+        // ربط أبعاد الساتر بأبعاد الشاشة الفعلية بدقة
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            ctx.fillStyle = '#f8bbd0'; // لون الساتر الزهري الذي يخفي النص
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // استدعاء الدالة لضبط الساتر بمجرد تحميل الصفحة
+        resizeCanvas();
+
+        let isDrawing = false;
+
+        function scratch(x, y) {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 20, 0, Math.PI * 2, false); // حجم الممحاة (20)
+            ctx.fill();
+            
+            hint.style.opacity = '0';
+            hint.style.transition = 'opacity 0.5s';
+        }
+
+        // أحداث اللمس للهواتف
+        canvas.addEventListener('touchstart', (e) => {
+            isDrawing = true;
+            scratch(e.touches[0].clientX, e.touches[0].clientY);
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (isDrawing) {
+                e.preventDefault(); 
+                scratch(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        });
+
+        canvas.addEventListener('touchend', () => { isDrawing = false; });
+
+        // أحداث الماوس للكمبيوتر
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            scratch(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDrawing) scratch(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('mouseup', () => { isDrawing = false; });
+    </script>
+</body>
+</html>
